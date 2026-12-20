@@ -1,0 +1,351 @@
+.app-shell {
+  --rail: clamp(212px, 16.8vw, 244px);
+  --gutter: clamp(22px, 2.45vw, 40px);
+  --bar: 74px;
+}
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: var(--rail);
+  overflow-y: auto;
+  background: #131419;
+  border-right: 1px solid #25252e;
+  scrollbar-width: thin;
+}
+.brand-row, .topbar {
+  display: flex;
+  align-items: center;
+  min-height: var(--bar);
+  border-bottom: 1px solid var(--line);
+}
+.brand-row { padding: 0 25px; justify-content: space-between; }
+.brand, .mobile-brand {
+  display: flex;
+  align-items: center;
+  transform: skew(-9deg);
+  font-size: 26px;
+  font-weight: 950;
+  letter-spacing: -.04em;
+}
+.brand svg { margin-right: 11px; color: #aa83ff; }
+.brand span, .mobile-brand span, .footer-brand span { color: var(--purple); }
+.main-nav { padding: 0 16px; }
+.nav-group { padding: 21px 0; border-bottom: 1px solid var(--line); }
+.nav-group:last-child { border-bottom: 0; }
+.nav-label {
+  margin: 0 0 11px 13px;
+  color: #93919f;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.main-nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 46px;
+  padding: 8px 13px;
+  border-radius: 8px;
+  color: #c5c4d2;
+  font-size: 13px;
+  font-weight: 550;
+}
+.main-nav a + a { margin-top: 3px; }
+.main-nav a svg { color: #a38ad3; stroke-width: 1.8; }
+.main-nav a:hover { background: #1b1c23; color: white; }
+.main-nav a[aria-current] {
+  background: linear-gradient(90deg, #9163ec35, #976dff13);
+  color: #c4aaff;
+  font-weight: 680;
+}
+.main-nav a[aria-current] svg { color: #bf9bff; }
+.main-nav a[aria-current]::before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px -16px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: #a275ff;
+}
+.main-nav .nav-count { padding: 0 6px; background: #282830; font-size: 10px; }
+.sidebar-season {
+  display: flex;
+  align-items: center;
+  margin: auto 16px 0;
+  padding: 23px 14px;
+  border-top: 1px solid var(--line);
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #b2b0c1;
+}
+.sidebar-season .status-dot:not(.offline) {
+  color: #69d7a5;
+  height: 7px;
+  width: 7px;
+  box-shadow: 0 0 0 4px #69d7a513;
+}
+.workspace { margin-left: var(--rail); min-height: 100dvh; display: flex; flex-direction: column; }
+.topbar {
+  padding: 0 var(--gutter);
+  background: #111217;
+  gap: 20px;
+}
+.global-search, .user-button, .topbar-actions, .language-switch { display: flex; align-items: center; }
+.global-search {
+  gap: 11px;
+  width: min(32%, 350px);
+  background: #191a21;
+  border: 1px solid #2c2d37;
+  border-radius: 8px;
+  color: #9695aa;
+  padding: 0 14px;
+}
+.global-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  font-size: 12px;
+}
+.global-search input::placeholder { color: #9695a6; }
+.global-search:focus-within { border-color: #9c79ec; }
+.topbar-actions { margin-left: auto; gap: 12px; }
+.language-switch { padding-right: 18px; margin-right: 4px; border-right: 1px solid #2e2e38; gap: 2px; }
+.language-switch button {
+  background: transparent;
+  color: #9392a3;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 5px;
+  padding: 8px;
+}
+.language-switch button:hover { color: #fff; }
+.language-switch button[aria-pressed=true] { color: #c5abfc; background: #2b243c; }
+.topbar .button { min-height: 38px; padding: 9px 18px; gap: 9px; font-size: 12px; }
+.login-action { background: transparent; color: #e8e7ed; }
+.login-action:hover { background: #24252e; }
+.user-button { gap: 10px; font-size: 13px; font-weight: 600; }
+.user-name { max-width: 130px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mobile-menu-button, .mobile-brand { display: none; }
+.page-content { flex: 1; width: 100%; max-width: 1520px; margin: 0 auto; padding: 26px var(--gutter) 44px; }
+.page-footer {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0 var(--gutter);
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+  color: #9695a1;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.page-footer a { text-decoration: underline; }
+.footer-brand { color: #c6c5d1; font-size: 15px; font-weight: 850; transform: skew(-9deg); }
+.footer-demo { margin-left: auto; white-space: nowrap; }
+
+.home { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; }
+.season-banner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  aspect-ratio: 3.55;
+  width: 100%;
+  min-height: 285px;
+  padding: 26px 4%;
+  border-radius: 15px;
+  background:
+    linear-gradient(95deg, #0d0819fa 5%, #1a0b37d6 31%, #3c1b7414 62%),
+    #110c22 url("./assets/ahri.jpg") 45% 25% / cover;
+  box-shadow: inset 0 0 0 1px #b084fb33;
+}
+.season-label, .home h2, .match-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.season-label {
+  color: #ddceff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.season-label::before, .home h2::before, .match-title::before {
+  content: "";
+  width: 12px;
+  height: .95em;
+  margin-left: 2px;
+  transform: skew(-23deg);
+  background: linear-gradient(90deg, #a475ff 0 40%, transparent 40% 60%, #a475ff 60%);
+}
+.season-banner h1 {
+  margin: 16px 0 25px;
+  font: italic 800 clamp(54px, 5.2vw, 91px)/.93 "Barlow Condensed", sans-serif;
+  letter-spacing: -.018em;
+  text-transform: uppercase;
+  color: #fafaff;
+}
+.season-banner h1 span { color: #b390ff; }
+.season-actions { display: flex; align-items: center; gap: 12px; }
+.season-actions .button { font-size: 13px; padding: 13px 20px; min-height: 45px; }
+.season-actions .button + .button { background: #1f1b30b0; border: 1px solid #ffffff3b; }
+.season-actions .button + .button:hover { background: #352b4c; }
+.home .section-heading { margin-bottom: 16px; }
+.home h2, .match-title { font-size: 22px; font-weight: 720; letter-spacing: -.035em; }
+.home .text-link { font-size: 12px; color: #bb9af8; }
+.home .text-link:hover { color: white; }
+.game-covers { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+[data-game="cs2"] { --cover: url("./assets/cs2.webp"); --focus: 80% 34%; }
+[data-game="valorant"] { --cover: url("./assets/valorant.webp"); --focus: 60% 17%; }
+[data-game="lol"] { --cover: url("./assets/lol.webp"); --focus: 65% 30%; }
+.game-covers a {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 100px;
+  aspect-ratio: 3.05;
+  padding: 12px 6%;
+  color: #fff;
+  background: #191824;
+}
+.game-covers a::before, .game-covers a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.game-covers a::before { background: var(--cover) var(--focus) / cover; transition: transform .3s; }
+.game-covers [data-game="valorant"]::before { filter: brightness(1.25) saturate(1.18); }
+.game-covers a::after { background: linear-gradient(93deg, #090916ec 0%, #090916a1 35%, transparent 78%); border: 1px solid #ffffff18; border-radius: inherit; }
+.game-covers a:hover::before { transform: scale(1.06); }
+.game-covers a:hover::after { border-color: #d3b1ff88; }
+.game-covers span {
+  position: relative;
+  max-width: 62%;
+  text-transform: uppercase;
+  font: italic 800 clamp(21px, 2vw, 32px)/1.03 "Barlow Condensed", sans-serif;
+  text-wrap: balance;
+  text-shadow: 0 2px 6px #0005;
+}
+.game-covers svg { opacity: .8; }
+.home-matches .match-center { margin-top: 18px; }
+.season-stats { display: flex; align-items: center; justify-content: space-evenly; margin: 0; }
+.season-stats div { display: flex; align-items: center; gap: 10px; flex-direction: row-reverse; }
+.season-stats dt { font-size: 12px; color: #a6a4b4; }
+.season-stats dd { margin: 0; font-size: 19px; font-weight: 650; color: #ddd1fb; }
+.match-title { justify-content: center; font-size: 26px; margin: 12px 0 24px; }
+.match-notice {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  padding: 16px 45px;
+  margin-bottom: 32px;
+  border-radius: 10px;
+  background: linear-gradient(100deg,#332553,#503681,#342455);
+  border: 1px solid #644892;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.match-notice strong { text-decoration: underline; text-underline-offset: 3px; }
+.match-notice .icon-button { position: absolute; right: 8px; color: #ddd1fc; }
+@media (max-width: 1080px) {
+  .app-shell { --rail: 196px; --gutter: 22px; --bar: 67px; }
+  .main-nav a { font-size: 12px; padding: 8px; gap: 9px; }
+  .brand { font-size: 24px; }
+  .game-covers { gap: 12px; }
+  .season-actions .button { padding: 12px 15px; }
+  .topbar-actions { gap: 8px; }
+  .language-switch { margin: 0; padding-right: 10px; }
+  .page-content { padding-top: 21px; }
+  .topbar .button { padding: 9px 13px; }
+}
+@media (max-width: 900px) {
+  .app-shell { --rail: 0px; }
+  .sidebar { width: 252px; visibility: hidden; transform: translateX(-100%); transition: transform .18s; }
+  .sidebar.open { visibility: visible; transform: translateX(0); }
+  .sidebar-backdrop { position: fixed; inset: 0; z-index: 25; background: #07060cc7; }
+  .mobile-menu-button { display: inline-flex; }
+  .main-nav a { font-size: 14px; padding: 11px; }
+  .mobile-brand { display: flex; font-size: 21px; }
+  .topbar { gap: 12px; }
+  .global-search { flex: 1; max-width: 270px; }
+  .footer-demo { display: none; }
+}
+@media (max-width: 720px) {
+  .app-shell { --bar: 62px; --gutter: 16px; }
+  .topbar { gap: 9px; padding-left: 10px; }
+  .global-search, .user-name { display: none; }
+  .page-content { padding: 16px var(--gutter) 30px; }
+  .home { gap: 23px; }
+  .season-banner { min-height: 255px; padding: 24px; background-position: 35% 22%; }
+  .season-label { font-size: 9px; }
+  .season-banner h1 { font-size: clamp(42px,8.5vw,55px); }
+  .season-actions { gap: 8px; }
+  .season-actions .button { font-size: 11px; min-height: 40px; padding: 10px; }
+  .game-covers { gap: 8px; }
+  .game-covers a { min-height: 120px; justify-content: flex-end; aspect-ratio: auto; }
+  .game-covers a::before { background-position: 72% 20%; }
+  .game-covers a::after { background: linear-gradient(transparent 25%,#080816df); }
+  .game-covers span { font-size: 20px; max-width: 100%; }
+  .game-covers svg { display: none; }
+  .home h2 { font-size: 19px; gap: 9px; }
+  .home .text-link { font-size: 11px; }
+  .home .section-heading { margin-bottom: 12px; }
+  .match-notice { padding: 11px 40px 11px 14px; margin-bottom: 20px; font-size: 12px; }
+  .match-title { font-size: 23px; margin-bottom: 17px; }
+  .season-stats div { flex-direction: column-reverse; gap: 6px; flex: 1; text-align: center; }
+  .season-stats dt { font-size: 10px; }
+  .page-footer { flex-wrap: wrap; gap: 6px; padding: 15px 0; }
+}
+@media (max-width: 540px) {
+  .app-shell { --gutter: 13px; }
+  .topbar { gap: 4px; padding-left: 6px; }
+  .topbar .button { font-size: 11px; padding: 8px; min-height: 34px; }
+  .topbar-actions { gap: 5px; }
+  .mobile-brand { font-size: 18px; }
+  .language-switch { padding: 0; border: 0; }
+  .language-switch button { padding: 6px 5px; font-size: 10px; }
+  .login-action svg { display: none; }
+  .season-banner {
+    min-height: 245px;
+    background-image: linear-gradient(90deg, #0d0819e8 0%, #1b0d38a8 42%, transparent 74%), url("./assets/ahri.jpg");
+    background-position: 13% 22%;
+    padding: 23px 16px;
+  }
+  .season-label { font-size: 8px; letter-spacing: .1em; gap: 8px; }
+  .season-banner h1 { font-size: clamp(35px, 9.5vw, 48px); line-height: 1; }
+  .season-actions .button + .button { display: none; }
+  .game-covers a { min-height: 132px; border-radius: 9px; padding: 10px; }
+  .game-covers span { font-size: clamp(17px,4.7vw,21px); }
+  .home .text-link { font-size: 10px; gap: 4px; }
+  .home h2::before { width: 9px; }
+  .home h2 { font-size: 17px; }
+}
+@media (max-width: 365px) {
+  .mobile-brand { font-size: 15px; }
+  .topbar .button { padding: 6px; font-size: 10px; }
+  .game-covers { gap: 5px; }
+  .game-covers a { padding: 9px 7px; }
+  .game-covers span { font-size: 16px; }
+}
