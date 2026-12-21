@@ -1,0 +1,48 @@
+name: arena
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    environment:
+      APP_NAME: Arena
+      APP_ENV: local
+      APP_DEBUG: "false"
+      APP_URL: http://localhost:${APP_PORT:-8787}
+      FRONTEND_URL: http://localhost:${APP_PORT:-8787}
+      APP_LOCALE: pl
+      APP_FALLBACK_LOCALE: en
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/storage/app/database.sqlite
+      SESSION_DRIVER: file
+      PHP_CLI_SERVER_WORKERS: 16
+      SESSION_SECURE_COOKIE: "false"
+      SANCTUM_STATEFUL_DOMAINS: localhost:${APP_PORT:-8787},127.0.0.1:${APP_PORT:-8787}
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      LOG_CHANNEL: stack
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
+      DISCORD_REDIRECT_URI: http://localhost:${APP_PORT:-8787}/auth/discord/callback
+    volumes:
+      - arena-data:/var/www/html/storage
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/up') === false ? 1 : 0);"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 20s
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    ports:
+      - "127.0.0.1:${APP_PORT:-8787}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  arena-data:
