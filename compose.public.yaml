@@ -1,0 +1,126 @@
+name: arena-public
+
+x-isolated: &isolated
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  pids_limit: 64
+  tmpfs:
+    - /tmp:noexec,nosuid,nodev,size=24m,mode=1777
+  logging:
+    driver: json-file
+    options:
+      max-size: "4m"
+      max-file: "3"
+
+x-connector: &connector
+  <<: *isolated
+  image: cloudflare/cloudflared:2026.12.2@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
+  user: "65532:65532"
+  cpus: 0.5
+  mem_limit: 160m
+  networks:
+    ingress: {}
+    outbound:
+      gw_priority: 1
+
+services:
+  backend:
+    <<: *isolated
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: docker/public.Dockerfile
+      target: app
+    networks: [app]
+    cpus: 1.5
+    mem_limit: 768m
+    environment:
+      APP_NAME: Arena
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: https://${PUBLIC_HOST:-stage.arena.invalid}
+      FRONTEND_URL: https://${PUBLIC_HOST:-stage.arena.invalid}
+      SANCTUM_STATEFUL_DOMAINS: ${PUBLIC_HOST:-stage.arena.invalid}
+      APP_LOCALE: pl
+      APP_FALLBACK_LOCALE: en
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: error
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/storage/app/database.sqlite
+      SESSION_DRIVER: file
+      SESSION_COOKIE: __Host-arena_session
+      SESSION_LIFETIME: "60"
+      SESSION_SECURE_COOKIE: "true"
+      SESSION_HTTP_ONLY: "true"
+      SESSION_ENCRYPT: "true"
+      SESSION_SAME_SITE: lax
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+    volumes:
+      - public-data:/var/www/html/storage/app
+    tmpfs:
+      - /tmp:noexec,nosuid,nodev,size=32m,mode=1777
+      - /var/www/html/storage/framework:noexec,nosuid,nodev,size=96m,uid=82,gid=82,mode=0700
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1',9000)?0:1);"]
+      interval: 15s
+      start_interval: 2s
+      start_period: 12s
+      timeout: 4s
+      retries: 3
+
+  web:
+    <<: *isolated
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: docker/public.Dockerfile
+      target: web
+      args:
+        VITE_ARENA_SSE: "${ARENA_SSE:-false}"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [app, ingress]
+    cpus: 0.5
+    mem_limit: 144m
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:-stage.arena.invalid}
+      ARENA_SSE: "${ARENA_SSE:-false}"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- --header='CF-Connecting-IP: 127.0.0.1' --header='X-Forwarded-Proto: https' --header=\"Host: $$PUBLIC_HOST\" http://127.0.0.1:8080/api/updates | grep -q revision"]
+      interval: 15s
+      start_interval: 2s
+      start_period: 12s
+      timeout: 5s
+      retries: 3
+
+  preview:
+    <<: *connector
+    profiles: [preview]
+    command: ["tunnel", "--no-autoupdate", "--protocol", "http2", "--metrics", "127.0.0.1:20241", "--url", "http://web:8080"]
+
+  tunnel:
+    <<: *connector
+    profiles: [named]
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    command: ["tunnel", "--no-autoupdate", "--metrics", "127.0.0.1:20241", "run", "--token-file", "/run/secrets/tunnel_token"]
+    secrets: [tunnel_token]
+
+networks:
+  app:
+    internal: true
+  ingress:
+    internal: true
+  outbound: {}
+
+volumes:
+  public-data:
+
+secrets:
+  tunnel_token:
+    file: ./.secrets/tunnel_token
