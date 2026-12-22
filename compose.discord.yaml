@@ -1,0 +1,45 @@
+services:
+  backend:
+    environment:
+      DISCORD_CLIENT_ID: "${ARENA_DISCORD_ID:?Missing Discord client ID}"
+    secrets:
+      - discord_client_secret
+    networks: [discord]
+    depends_on:
+      discord-egress:
+        condition: service_healthy
+
+  discord-egress:
+    build:
+      context: .
+      dockerfile: docker/public.Dockerfile
+      target: discord
+    networks: [discord, discord-outbound]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    read_only: true
+    restart: unless-stopped
+    pids_limit: 16
+    cpus: 0.25
+    mem_limit: 64m
+    tmpfs:
+      - /tmp:noexec,nosuid,nodev,size=8m,mode=1777
+    logging:
+      driver: json-file
+      options: {max-size: "1m", max-file: "2"}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8081/health"]
+      interval: 15s
+      start_period: 8s
+      start_interval: 2s
+      timeout: 3s
+      retries: 3
+
+networks:
+  discord:
+    internal: true
+  discord-outbound: {}
+
+secrets:
+  discord_client_secret:
+    file: ./.secrets/discord-${ARENA_DISCORD_ID}.secret
